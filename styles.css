@@ -1,0 +1,704 @@
+#cnav-sidebar,
+#cnav-preview-panel {
+  --cnav-bg: rgba(15, 23, 42, 0.72);
+  --cnav-bg-solid: #0f172a;
+  --cnav-border: rgba(148, 163, 184, 0.13);
+  --cnav-text: rgba(248, 250, 252, 0.92);
+  --cnav-text-muted: rgba(148, 163, 184, 0.6);
+  --cnav-accent: #3b82f6;
+  --cnav-accent-glow: rgba(59, 130, 246, 0.22);
+  --cnav-accent-bg: rgba(59, 130, 246, 0.13);
+  --cnav-item-hover: rgba(100, 116, 139, 0.2);
+  --cnav-tooltip-bg: #1e2d45;
+  --cnav-tooltip-text: #e2e8f0;
+  --cnav-scrollbar: rgba(148, 163, 184, 0.2);
+  --cnav-radius: 16px;
+  --cnav-radius-sm: 8px;
+  --cnav-radius-pill: 999px;
+  --cnav-shadow: 0 12px 40px rgba(0, 0, 0, 0.32), 0 2px 8px rgba(0, 0, 0, 0.14);
+  --cnav-transition: 200ms cubic-bezier(0.4, 0, 0.2, 1);
+  --cnav-spring: 280ms cubic-bezier(0.34, 1.56, 0.64, 1);
+  --cnav-font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --cnav-width: 56px;
+  --cnav-gap: 5px;
+}
+
+/* ---------- Theme: ChatGPT ---------- */
+#cnav-sidebar.theme-chatgpt,
+#cnav-preview-panel.theme-chatgpt {
+  --cnav-bg: rgba(32, 33, 35, 0.78);
+  --cnav-bg-solid: #202123;
+  --cnav-border: rgba(86, 88, 105, 0.22);
+  --cnav-text: rgba(34, 34, 255, 0.92);
+  --cnav-text-muted: rgba(142, 142, 160, 0.65);
+  --cnav-accent: rgba(34, 34, 255, 0.92);
+  --cnav-accent-glow: rgba(59, 130, 246, 0.22);
+  --cnav-accent-bg: rgba(59, 130, 246, 0.13);
+  --cnav-item-hover: rgba(86, 88, 105, 0.25);
+  --cnav-tooltip-bg: #2d2d30;
+  --cnav-tooltip-text: #ececf1;
+}
+
+/* ---------- Theme: Claude (terracotta — matches actual brand) ---------- */
+#cnav-sidebar.theme-claude,
+#cnav-preview-panel.theme-claude {
+  --cnav-bg: rgba(40, 32, 26, 0.82);
+  --cnav-bg-solid: #281e18;
+  --cnav-border: rgba(196, 164, 132, 0.18);
+  --cnav-text: rgba(250, 243, 235, 0.92);
+  --cnav-text-muted: rgba(196, 164, 132, 0.65);
+  --cnav-accent: #cf6b1a;
+  --cnav-accent-glow: rgba(207, 107, 26, 0.24);
+  --cnav-accent-bg: rgba(207, 107, 26, 0.14);
+  --cnav-item-hover: rgba(196, 164, 132, 0.18);
+  --cnav-tooltip-bg: #3a2e24;
+  --cnav-tooltip-text: #faf3eb;
+}
+
+/* ---------- Theme: Gemini ---------- */
+#cnav-sidebar.theme-gemini,
+#cnav-preview-panel.theme-gemini {
+  --cnav-bg: rgba(255, 255, 255, 0.88);
+  --cnav-bg-solid: #ffffff;
+  --cnav-border: rgba(218, 220, 224, 0.65);
+  --cnav-text: rgba(32, 33, 36, 0.88);
+  --cnav-text-muted: rgba(95, 99, 104, 0.72);
+  --cnav-accent: #1a73e8;
+  --cnav-accent-glow: rgba(26, 115, 232, 0.18);
+  --cnav-accent-bg: rgba(26, 115, 232, 0.1);
+  --cnav-item-hover: rgba(232, 234, 237, 0.75);
+  --cnav-tooltip-bg: #f8f9fa;
+  --cnav-tooltip-text: #202124;
+  --cnav-scrollbar: rgba(95, 99, 104, 0.18);
+  --cnav-shadow: 0 6px 24px rgba(0, 0, 0, 0.1), 0 1px 4px rgba(0, 0, 0, 0.06);
+}
+
+/* ============================================================
+   Sidebar Container
+   ============================================================ */
+#cnav-sidebar {
+  position: fixed;
+  top: 50%;
+  right: 10px;
+  transform: translateY(-50%) translateX(10px);
+  z-index: 10000;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: var(--cnav-width);
+  max-height: min(78vh, 620px);
+  padding: 10px 8px;
+  border: 0.5px solid var(--cnav-border);
+  border-radius: var(--cnav-radius);
+  background: var(--cnav-bg);
+  backdrop-filter: blur(20px) saturate(1.5);
+  -webkit-backdrop-filter: blur(20px) saturate(1.5);
+  box-shadow: var(--cnav-shadow);
+  font-family: var(--cnav-font);
+  opacity: 0;
+  pointer-events: auto;
+}
+
+#cnav-sidebar.cnav-visible {
+  opacity: 1;
+  transform: translateY(-50%) translateX(0);
+}
+
+#cnav-sidebar.cnav-collapsed {
+  width: 32px;
+  padding: 6px 4px;
+  opacity: 0 !important;
+  pointer-events: none !important;
+  visibility: hidden;
+}
+
+#cnav-sidebar.cnav-collapsed .cnav-list,
+#cnav-sidebar.cnav-collapsed .cnav-footer,
+#cnav-sidebar.cnav-collapsed .cnav-badge {
+  display: none;
+}
+
+@supports not (backdrop-filter: blur(1px)) {
+  #cnav-sidebar {
+    background: var(--cnav-bg-solid);
+    opacity: 0.97;
+  }
+}
+
+/* ============================================================
+   Header
+   ============================================================ */
+.cnav-header {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding-bottom: 10px;
+  border-bottom: 0.5px solid var(--cnav-border);
+  margin-bottom: 8px;
+  flex-shrink: 0;
+}
+
+.cnav-badge {
+  font-size: 11px;
+  font-weight: 600;
+  font-family: var(--cnav-font);
+  color: var(--cnav-text-muted);
+  letter-spacing: 0.03em;
+  line-height: 1;
+}
+
+
+.cnav-toggle-logo {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.cnav-toggle-logo:hover {
+  transform: scale(1.08);
+  box-shadow: 0 0 12px rgba(59, 130, 246, 0.35);
+}
+
+.cnav-toggle-logo img {
+  border-radius: 50%;
+  object-fit: contain;
+  pointer-events: none;
+}
+
+/* ============================================================
+   Scrollable List — with track line
+   ============================================================ */
+.cnav-list {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--cnav-gap);
+  width: 100%;
+  overflow-y: auto;
+  overflow-x: hidden;
+  flex: 1;
+  min-height: 0;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  padding: 2px 0;
+  position: relative;
+}
+
+/* The track line — gives the sidebar a "timeline" feel */
+.cnav-list::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  top: 6px;
+  bottom: 6px;
+  width: 1.5px;
+  background: var(--cnav-border);
+  border-radius: 1px;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.cnav-list::-webkit-scrollbar {
+  display: none;
+}
+
+.cnav-list::-webkit-scrollbar-track {
+  display: none;
+}
+
+.cnav-list::-webkit-scrollbar-thumb {
+  display: none;
+}
+
+/* ============================================================
+   Navigation Item (Pill)
+   ============================================================ */
+.cnav-item {
+  position: relative;
+  z-index: 1;
+  /* sits above the track line */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 32px;
+  padding: 0;
+  border: none;
+  border-radius: var(--cnav-radius-sm);
+  background: transparent;
+  color: var(--cnav-text-muted);
+  font-family: var(--cnav-font);
+  cursor: pointer;
+  transition:
+    background var(--cnav-transition),
+    color var(--cnav-transition),
+    transform var(--cnav-spring),
+    box-shadow var(--cnav-transition);
+  flex-shrink: 0;
+  outline: none;
+}
+
+.cnav-item:hover,
+.cnav-item:focus-visible {
+  background: var(--cnav-item-hover);
+  color: var(--cnav-text);
+  transform: scale(1.12);
+}
+
+.cnav-item:active {
+  transform: scale(0.93);
+}
+
+.cnav-item.cnav-active {
+  background: var(--cnav-accent);
+  color: #fff;
+  box-shadow: 0 0 0 3px var(--cnav-accent-glow);
+}
+
+/* Number */
+.cnav-item-num {
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.01em;
+  pointer-events: none;
+}
+
+/* Remove the dot — the track line replaces it */
+.cnav-item-dot {
+  display: none;
+}
+
+/* ============================================================
+   Tooltip — fixed arrow using CSS border trick
+   ============================================================ */
+.cnav-tooltip {
+  position: absolute;
+  right: calc(100% + 12px);
+  top: 50%;
+  transform: translateY(-50%) translateX(6px);
+  padding: 6px 10px;
+  border-radius: var(--cnav-radius-sm);
+  border: 0.5px solid var(--cnav-border);
+  background: var(--cnav-tooltip-bg);
+  color: var(--cnav-tooltip-text);
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1.4;
+  white-space: nowrap;
+  max-width: 260px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  pointer-events: none;
+  opacity: 0;
+  transition:
+    opacity 160ms ease,
+    transform 220ms cubic-bezier(0.34, 1.56, 0.64, 1);
+  z-index: 10001;
+}
+
+/* Arrow: CSS border triangle — no more rotated-square artifact */
+.cnav-tooltip::after {
+  content: '';
+  position: absolute;
+  right: -5px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 0;
+  height: 0;
+  border-top: 5px solid transparent;
+  border-bottom: 5px solid transparent;
+  border-left: 5px solid var(--cnav-tooltip-bg);
+}
+
+.cnav-item:hover .cnav-tooltip,
+.cnav-item:focus-visible .cnav-tooltip {
+  opacity: 1;
+  transform: translateY(-50%) translateX(0);
+}
+
+/* ============================================================
+   Footer — wider buttons with directional labels
+   ============================================================ */
+.cnav-footer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  padding-top: 10px;
+  border-top: 0.5px solid var(--cnav-border);
+  margin-top: 8px;
+  flex-shrink: 0;
+}
+
+.cnav-action-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  width: 36px;
+  height: 32px;
+  padding: 0 4px;
+  border: 0.5px solid var(--cnav-border);
+  border-radius: var(--cnav-radius-sm);
+  background: transparent;
+  color: var(--cnav-text-muted);
+  font-family: var(--cnav-font);
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  transition: color var(--cnav-transition), background var(--cnav-transition), border-color var(--cnav-transition);
+}
+
+.cnav-action-btn:hover:not(.cnav-action-disabled) {
+  color: var(--cnav-text);
+  background: var(--cnav-accent-bg);
+  border-color: var(--cnav-accent);
+}
+
+.cnav-action-btn.cnav-action-disabled {
+  opacity: 0.22;
+  cursor: default;
+  pointer-events: none;
+}
+
+/* ============================================================
+   Collapsed-state Logo Trigger
+   ============================================================ */
+#cnav-logo-trigger {
+  /* Layout */
+  position: fixed;
+  top: 50%;
+  right: 10px;
+  transform: translateY(-50%) scale(0.88);
+  z-index: 10001;
+
+  /* Size */
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 52px;
+  height: 52px;
+  padding: 0;
+
+  /* Appearance — transparent button, only the logo shows */
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  box-shadow: none;
+  color: inherit;
+  cursor: pointer;
+
+  /* Hidden by default — only shown when collapsed */
+  opacity: 0;
+  pointer-events: none;
+
+  /* Transitions */
+  transition:
+    opacity 220ms ease,
+    transform 260ms cubic-bezier(0.34, 1.56, 0.64, 1),
+    box-shadow 200ms ease,
+    border-color 200ms ease,
+    color 200ms ease;
+}
+
+/* Visible state — toggled by JS when collapsed */
+#cnav-logo-trigger.cnav-logo-visible {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateY(-50%) scale(1);
+}
+
+/* Hover: subtle glow behind the logo + slight lift */
+#cnav-logo-trigger:hover {
+  box-shadow: 0 0 12px rgba(59, 130, 246, 0.35);
+  transform: translateY(-50%) scale(1.08);
+}
+
+#cnav-logo-trigger:active {
+  transform: translateY(-50%) scale(0.95);
+}
+
+/* Tooltip: "Open Navigator" — appears on hover to the left */
+#cnav-logo-trigger::after {
+  content: "Open Navigator";
+  position: absolute;
+  right: calc(100% + 10px);
+  top: 50%;
+  transform: translateY(-50%) translateX(6px);
+  white-space: nowrap;
+  padding: 5px 9px;
+  border-radius: 6px;
+  border: 0.5px solid rgba(148, 163, 184, 0.18);
+  background: #1e2d45;
+  color: #e2e8f0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  pointer-events: none;
+  opacity: 0;
+  transition:
+    opacity 160ms ease,
+    transform 220ms cubic-bezier(0.34, 1.56, 0.64, 1);
+  z-index: 10002;
+}
+
+#cnav-logo-trigger:hover::after {
+  opacity: 1;
+  transform: translateY(-50%) translateX(0);
+}
+
+/* No backdrop-filter fallback needed — button is transparent */
+
+/* ============================================================
+   Preview Panel — hover-based conversation overview
+   ============================================================ */
+#cnav-preview-panel {
+  position: fixed;
+  z-index: 10000;
+  width: 280px;
+  padding: 0;
+  border: 0.5px solid var(--cnav-border, rgba(148, 163, 184, 0.13));
+  border-radius: 14px;
+  background: var(--cnav-bg, rgba(15, 23, 42, 0.72));
+  backdrop-filter: blur(24px) saturate(1.5);
+  -webkit-backdrop-filter: blur(24px) saturate(1.5);
+  box-shadow:
+    0 16px 48px rgba(0, 0, 0, 0.28),
+    0 4px 12px rgba(0, 0, 0, 0.12);
+  font-family: var(--cnav-font, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif);
+  overflow: hidden;
+
+  /* Hidden by default */
+  opacity: 0;
+  transform: translateX(8px) scale(0.97);
+  pointer-events: none;
+  transition:
+    opacity 200ms cubic-bezier(0.4, 0, 0.2, 1),
+    transform 260ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+#cnav-preview-panel.cnav-preview-visible {
+  opacity: 1;
+  transform: translateX(0) scale(1);
+  pointer-events: auto;
+}
+
+/* --- Theme overrides for the preview panel --- */
+#cnav-preview-panel.theme-chatgpt {
+  --cnav-bg: rgba(32, 33, 35, 0.88);
+  --cnav-border: rgba(86, 88, 105, 0.22);
+  --cnav-text: rgba(236, 236, 241, 0.92);
+  --cnav-text-muted: rgba(142, 142, 160, 0.65);
+  --cnav-accent: rgba(34, 34, 255, 0.92);
+  --cnav-accent-bg: rgba(59, 130, 246, 0.13);
+  --cnav-item-hover: rgba(86, 88, 105, 0.25);
+}
+
+#cnav-preview-panel.theme-claude {
+  --cnav-bg: rgba(40, 32, 26, 0.9);
+  --cnav-border: rgba(196, 164, 132, 0.18);
+  --cnav-text: rgba(250, 243, 235, 0.92);
+  --cnav-text-muted: rgba(196, 164, 132, 0.65);
+  --cnav-accent: #cf6b1a;
+  --cnav-accent-bg: rgba(207, 107, 26, 0.14);
+  --cnav-item-hover: rgba(196, 164, 132, 0.18);
+}
+
+#cnav-preview-panel.theme-gemini {
+  --cnav-bg: rgba(255, 255, 255, 0.92);
+  --cnav-border: rgba(218, 220, 224, 0.65);
+  --cnav-text: rgba(32, 33, 36, 0.88);
+  --cnav-text-muted: rgba(95, 99, 104, 0.72);
+  --cnav-accent: #1a73e8;
+  --cnav-accent-bg: rgba(26, 115, 232, 0.1);
+  --cnav-item-hover: rgba(232, 234, 237, 0.75);
+  box-shadow:
+    0 8px 28px rgba(0, 0, 0, 0.1),
+    0 2px 6px rgba(0, 0, 0, 0.06);
+}
+
+@supports not (backdrop-filter: blur(1px)) {
+  #cnav-preview-panel { background: var(--cnav-bg-solid, #0f172a); opacity: 0.97; }
+}
+
+/* --- Header --- */
+.cnav-preview-header {
+  padding: 10px 14px 8px;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--cnav-text-muted, rgba(148, 163, 184, 0.6));
+  border-bottom: 0.5px solid var(--cnav-border, rgba(148, 163, 184, 0.13));
+}
+
+/* --- Empty state --- */
+.cnav-preview-empty {
+  padding: 20px 14px;
+  text-align: center;
+  font-size: 12px;
+  color: var(--cnav-text-muted, rgba(148, 163, 184, 0.6));
+}
+
+/* --- Scrollable list --- */
+.cnav-preview-list {
+  max-height: 340px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 6px 8px;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.cnav-preview-list::-webkit-scrollbar {
+  display: none;
+}
+
+.cnav-preview-list::-webkit-scrollbar-track {
+  display: none;
+}
+
+.cnav-preview-list::-webkit-scrollbar-thumb {
+  display: none;
+}
+
+/* --- Item row --- */
+.cnav-preview-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 8px 10px;
+  margin: 2px 0;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--cnav-text, rgba(248, 250, 252, 0.92));
+  font-family: inherit;
+  font-size: 12px;
+  line-height: 1.45;
+  text-align: left;
+  cursor: pointer;
+  box-sizing: border-box;
+  transition:
+    background 150ms ease,
+    transform 150ms ease,
+    box-shadow 150ms ease;
+}
+
+.cnav-preview-item:hover {
+  background: var(--cnav-item-hover, rgba(100, 116, 139, 0.2));
+}
+
+.cnav-preview-item:active {
+  transform: scale(0.98);
+}
+
+/* Active item — bold accent highlight matching sidebar style */
+.cnav-preview-item.cnav-preview-active {
+  background: var(--cnav-accent-bg, rgba(59, 130, 246, 0.13));
+  border-radius: 6px;
+  box-shadow: 0 0 0 1.5px var(--cnav-accent, #3b82f6);
+  z-index: 1;
+}
+
+.cnav-preview-item.cnav-preview-active .cnav-preview-num {
+  background: var(--cnav-accent, #3b82f6);
+  color: #fff;
+  font-weight: 700;
+  box-shadow: 0 2px 6px rgba(59, 130, 246, 0.22);
+}
+
+.cnav-preview-item.cnav-preview-active .cnav-preview-text {
+  color: var(--cnav-text, rgba(248, 250, 252, 0.92));
+  font-weight: 500;
+}
+
+/* --- Number badge --- */
+.cnav-preview-num {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  background: var(--cnav-item-hover, rgba(100, 116, 139, 0.2));
+  color: var(--cnav-text-muted, rgba(148, 163, 184, 0.6));
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+/* --- Message text --- */
+.cnav-preview-text {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--cnav-text, rgba(248, 250, 252, 0.92));
+  font-size: 12px;
+  font-weight: 400;
+}
+
+/* ============================================================
+   Responsive
+   ============================================================ */
+@media (max-width: 768px) {
+  #cnav-preview-panel { display: none; }
+
+  #cnav-sidebar {
+    right: 6px;
+    max-height: 62vh;
+  }
+
+  .cnav-tooltip {
+    display: none;
+  }
+}
+
+@media (max-width: 480px) {
+  #cnav-sidebar {
+    right: 3px;
+    --cnav-width: 38px;
+  }
+
+  .cnav-item {
+    width: 26px;
+    height: 23px;
+  }
+
+  .cnav-item-num {
+    font-size: 9px;
+  }
+}
+
+/* ============================================================
+   Reduced Motion
+   ============================================================ */
+@media (prefers-reduced-motion: reduce) {
+
+  #cnav-sidebar,
+  #cnav-sidebar *,
+  .cnav-item,
+  .cnav-tooltip {
+    transition-duration: 0ms !important;
+    animation-duration: 0ms !important;
+  }
+}
