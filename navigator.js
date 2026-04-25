@@ -505,22 +505,25 @@ window.__ConvNav.Navigator = (() => {
     const container = state.list;
     if (!container || !item) return;
 
-    const containerHeight = container.clientHeight;
-    if (containerHeight <= 0) return;
+    // Use rAF to ensure item layout is complete (especially for newly registered items)
+    requestAnimationFrame(() => {
+      const containerHeight = container.clientHeight;
+      if (containerHeight <= 0) return;
 
-    const itemTop = item.offsetTop;
-    const itemHeight = item.offsetHeight;
-    const maxScrollTop = Math.max(container.scrollHeight - containerHeight, 0);
-    const targetScroll = Math.max(
-      0,
-      Math.min(itemTop - containerHeight / 2 + itemHeight / 2, maxScrollTop)
-    );
+      const itemTop = item.offsetTop;
+      const itemHeight = item.offsetHeight;
+      const maxScrollTop = Math.max(container.scrollHeight - containerHeight, 0);
+      const targetScroll = Math.max(
+        0,
+        Math.min(itemTop - containerHeight / 2 + itemHeight / 2, maxScrollTop)
+      );
 
-    if (Math.abs(container.scrollTop - targetScroll) < 1) return;
+      if (Math.abs(container.scrollTop - targetScroll) < 1) return;
 
-    container.scrollTo({
-      top: targetScroll,
-      behavior: "smooth"
+      container.scrollTo({
+        top: targetScroll,
+        behavior: "smooth"
+      });
     });
   }
 
@@ -681,7 +684,7 @@ window.__ConvNav.Navigator = (() => {
    * Uses platform adapter to find messages, deduplicates, and registers each one.
    * Called on init, after mutations, and after navigation.
    */
-  function scanExisting() {
+  function scanExisting(isInitial = false) {
     const result = window.__ConvNav.Platforms.findUserMessages(state.currentPlatform);
     if (!result.elements || result.elements.length === 0) {
       if (window.__ConvNav.DEBUG) {
@@ -690,24 +693,41 @@ window.__ConvNav.Navigator = (() => {
       return;
     }
 
+    // Capture current last item to determine if we should auto-follow
+    let lastItem = null;
+    const existingItems = getNavItems();
+    if (existingItems.length > 0) {
+      lastItem = existingItems[existingItems.length - 1];
+    }
+
     for (const el of result.elements) {
-      registerMessage(el);
+      const newItem = registerMessage(el, isInitial, lastItem);
+      if (newItem) {
+        lastItem = newItem;
+      }
     }
 
     // Batch update after all registrations
     updateNavButtons();
   }
 
-  function registerMessage(message) {
-    if (!message || message.nodeType !== Node.ELEMENT_NODE) return;
-    if (message.hasAttribute(NAV_ATTR)) return;
+  function registerMessage(message, isInitial = false, lastItemBefore = null) {
+    if (!message || message.nodeType !== Node.ELEMENT_NODE) return null;
+    if (message.hasAttribute(NAV_ATTR)) return null;
 
     // Skip if an ancestor or descendant is already registered
-    if (message.closest(`[${NAV_ATTR}]`)) return;
-    if (message.querySelector(`[${NAV_ATTR}]`)) return;
+    if (message.closest(`[${NAV_ATTR}]`)) return null;
+    if (message.querySelector(`[${NAV_ATTR}]`)) return null;
 
     const text = state.currentPlatform.getMessageText(message);
-    if (!text || text.trim().length === 0) return;
+    if (!text || text.trim().length === 0) return null;
+
+    // Auto-focus logic:
+    // Only auto-activate if:
+    // 1. It's not an initial scan (prevents jumping on page load)
+    // 2. AND (we have no active item OR the user was already looking at the last message)
+    // This respects manual browsing of older messages.
+    const shouldAutoActivate = !isInitial && (!state.activeItem || state.activeItem === lastItemBefore);
 
     // Assign a stable unique ID
     const uid = generateUid();
@@ -719,6 +739,13 @@ window.__ConvNav.Navigator = (() => {
     item.dataset.uid = uid;
     state.list.appendChild(item);
     updateBadge();
+
+    if (shouldAutoActivate) {
+      // Small delay via setActive's internal rAF ensures DOM is ready
+      setActive(item);
+    }
+
+    return item;
   }
 
   function updateBadge() {
@@ -839,7 +866,7 @@ window.__ConvNav.Navigator = (() => {
       if (location.href !== state.lastUrl) {
         state.lastUrl = location.href;
         reset();
-        waitForFirstMessage(scanExisting);
+        waitForFirstMessage(() => scanExisting(true));
       }
     }, 500);
   }
@@ -892,11 +919,11 @@ window.__ConvNav.Navigator = (() => {
       }
       waitForFirstMessage(() => {
         startMutationObserver();
-        scanExisting();
+        scanExisting(true);
       });
     } else {
       startMutationObserver();
-      scanExisting();
+      scanExisting(true);
     }
 
     watchUrlChanges();
